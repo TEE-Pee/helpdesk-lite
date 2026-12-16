@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>100-ticket list benchmark</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    #benchmark { margin: 12px 24px; padding: 12px; background: #fff; border: 1px solid #E3E7EE; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div id="benchmark" aria-live="polite">Preparing 100 tickets…</div>
+  <div id="app"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/sla-engine.js"></script>
+  <script>
+    // Keep the 10 demo tickets and add 90 simple tickets to make a 100-ticket list.
+    const priorities = ['Low', 'Medium', 'High', 'Critical'];
+    const startTime = Date.now();
+
+    for (let number = 0; number < 90; number++) {
+      const priority = priorities[number % priorities.length];
+      const createdAt = startTime - (number + 1) * 60 * 1000;
+      DB.tickets.push({
+        id: 2000 + number,
+        subject: `Benchmark ticket ${number + 1}`,
+        requester: `Requester ${number + 1}`,
+        assignee: 'Unassigned',
+        team: 'L1 Support',
+        category: 'Network',
+        priority,
+        status: 'New',
+        createdAt,
+        firstResponseAt: null,
+        resolvedAt: null,
+        pausedMs: 0,
+        pausedSince: null,
+        escalated: false,
+        messages: [],
+        history: [],
+      });
+    }
+
+    // The app renders its initial route synchronously when its script loads.
+    location.hash = '#/tickets';
+    window.listRenderStartedAt = performance.now();
+  </script>
+  <script src="../js/app.js"></script>
+  <script>
+    const renderMilliseconds = performance.now() - window.listRenderStartedAt;
+    const displayedRows = document.querySelectorAll('#ticket-table tbody tr').length;
+    const passed = DB.tickets.length === 100 && displayedRows === 100 && renderMilliseconds < 2000;
+    document.getElementById('benchmark').textContent =
+      `Measured initial list render: ${renderMilliseconds.toFixed(2)} ms. ` +
+      `Tickets: ${DB.tickets.length}; displayed rows: ${displayedRows}. ` +
+      (passed ? 'Under 2 seconds.' : 'The 100-ticket, under-2-second target was not met in this run.');
+    document.getElementById('benchmark').style.color = passed ? '#087443' : '#b42318';
+  </script>
+</body>
+</html>

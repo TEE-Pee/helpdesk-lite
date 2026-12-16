@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLA clock checks</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; }
+    li { margin: 8px 0; }
+    .pass { color: #087443; }
+    .fail { color: #b42318; }
+  </style>
+</head>
+<body>
+  <h1>SLA clock checks</h1>
+  <p>These checks use fixed timestamps, so the results do not depend on the current time.</p>
+  <p id="summary">Running checks…</p>
+  <ul id="results"></ul>
+  <script src="../js/sla-engine.js"></script>
+  <script src="sla-engine.test.js"></script>
+</body>
+</html>
