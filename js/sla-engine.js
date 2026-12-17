@@ -7,8 +7,13 @@ const SLAEngine = (() => {
 
   // Time the clock has actually run (excludes paused time – FR-N2)
   function elapsed(t, now) {
-    const end = t.resolvedAt || now;
-    const paused = t.pausedMs + (t.pausedSince ? now - t.pausedSince : 0);
+    // Stop measuring at resolution, even if a ticket is still marked as paused.
+    const end = t.resolvedAt != null ? t.resolvedAt : now;
+    let paused = t.pausedMs || 0;
+
+    // A current pause only lasts until the clock's end time.
+    if (t.pausedSince != null) paused += end - t.pausedSince;
+
     return end - t.createdAt - paused;
   }
   const target = (t, rules) => rules[t.priority].res * MIN;

@@ -145,7 +145,7 @@
     const resolved = t.status === 'Resolved';
     return shell('tickets', { title: `#${t.id} ${t.subject}`, sub: `Opened ${when(t.createdAt)} by ${t.requester}`,
       actions: resolved ? chip('Resolved', 'ok') :
-        `<button class="btn" data-action="pause" data-id="${t.id}">${t.pausedSince ? '▶ Resume clock' : '‖ Waiting on requester'}</button>
+        `<button class="btn" data-action="pause" data-id="${t.id}">${t.pausedSince != null ? '▶ Resume clock' : '‖ Waiting on requester'}</button>
          <button class="btn primary" data-action="resolve" data-id="${t.id}">✓ Mark resolved</button>` },
       `${banner}<div class="row">
         <div class="col grow">${msgs || '<div class="msg muted">No messages yet.</div>'}
@@ -318,11 +318,11 @@
     if (act === 'bell') { DB.ui.bell = !DB.ui.bell; render(); }
     else if (act === 'open-notif') { const no = DB.notifications[+a.dataset.i]; no.read = true; DB.ui.bell = false; location.hash = `#/ticket/${no.ticket}`; render(); }
     else if (act === 'pause' && t) {
-      if (t.pausedSince) { t.pausedMs += n - t.pausedSince; t.pausedSince = null; t.status = 'In progress'; t.history.push({ at: n, text: 'Requester replied. SLA clock resumed' }); }
+      if (t.pausedSince != null) { t.pausedMs += n - t.pausedSince; t.pausedSince = null; t.status = 'In progress'; t.history.push({ at: n, text: 'Requester replied. SLA clock resumed' }); }
       else { t.pausedSince = n; t.status = 'Waiting'; t.history.push({ at: n, text: 'Waiting on requester. SLA clock paused' }); }
       render();
     } else if (act === 'resolve' && t) {
-      if (t.pausedSince) { t.pausedMs += n - t.pausedSince; t.pausedSince = null; }
+      if (t.pausedSince != null) { t.pausedMs += n - t.pausedSince; t.pausedSince = null; }
       t.resolvedAt = n; t.status = 'Resolved';
       const inTime = SLAEngine.remaining(t, DB.rules, n) >= 0;
       t.history.push({ at: n, text: `Resolved by ${DB.user.name}. Resolution target ${inTime ? 'met' : 'missed'}` });
