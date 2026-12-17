@@ -33,24 +33,24 @@
   }
 
   function state(ticket, rules, time = Date.now()) {
-    if (ticket.status === 'Resolved' || ticket.resolvedAt) {
-      return 'resolved';
-    }
-
-    if (ticket.pausedSince != null) {
-      return 'paused';
-    }
-
-    const left = remaining(ticket, rules, time);
-
-    if (left <= 0) return 'breached';
-
-    if (left <= target(ticket, rules) * RISK_SHARE) {
-      return 'risk';
-    }
-
-    return 'ok';
+  if (ticket.status === 'Resolved' || ticket.resolvedAt) {
+    return 'resolved';
   }
+
+  const left = remaining(ticket, rules, time);
+
+  if (left <= 0) return 'breached';
+
+  if (ticket.pausedSince != null) {
+    return 'paused';
+  }
+
+  if (left < target(ticket, rules) * RISK_SHARE) {
+    return 'risk';
+  }
+
+  return 'ok';
+}
 
   function firstResponse(ticket, rules, time = Date.now()) {
     const limit = Number(rules[ticket.priority]?.first || 0) * 60000;
@@ -590,17 +590,25 @@
 
   // ---------- Public API ----------
 
-  window.SLAEngine = {
-    ORDER,
-    elapsed,
-    target,
-    remaining,
-    state,
-    firstResponse,
-    fmtTarget,
-    compliance,
-    evaluate,
-    handleEvent,
-    toggleAutomation
-  };
+  const SLAEngine = {
+  ORDER,
+  elapsed,
+  target,
+  remaining,
+  state,
+  firstResponse,
+  fmtTarget,
+  compliance,
+  evaluate,
+  handleEvent,
+  toggleAutomation
+};
+
+if (typeof window !== 'undefined') {
+  window.SLAEngine = SLAEngine;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = SLAEngine;
+}
 })();

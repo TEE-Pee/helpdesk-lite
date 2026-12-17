@@ -1,0 +1,26 @@
+{
+  "name": "helpdesk-lite",
+  "version": "1.0.0",
+  "description": "DCIT 321 · Group project C15 · SLA rules, automatic escalation, rules engine, monitoring.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "jest --coverage"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TEE-Pee/helpdesk-lite.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/TEE-Pee/helpdesk-lite/issues"
+  },
+  "homepage": "https://github.com/TEE-Pee/helpdesk-lite#readme",
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}
