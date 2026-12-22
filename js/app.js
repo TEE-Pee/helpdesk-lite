@@ -102,7 +102,7 @@
   function bellPanel() {
     const items = DB.notifications.length
       ? DB.notifications.map((n, i) =>
-        `<div class="it ${n.read ? '' : 'unread'}" data-action="open-notif" data-i="${i}">
+        `<button type="button" class="it ${n.read ? '' : 'unread'}" data-action="open-notif" data-i="${i}">
           <b>${n.read ? '' : '● '}</b>${esc(n.text)}
           <div class="faint" style="margin-top:4px">${when(n.at)}</div>
         </div>`
@@ -128,7 +128,7 @@
         </tr>
       </thead>
       <tbody>
-        ${list.map((t) => `<tr data-href="#/ticket/${t.id}">
+        ${list.map((t) => `<tr data-href="#/ticket/${t.id}" tabindex="0" role="link" aria-label="Open ticket ${t.id}: ${esc(t.subject)}">
           <td><b>#${t.id}</b></td>
           <td>${esc(t.subject)}</td>
           <td>${esc(t.requester)}</td>
@@ -649,6 +649,7 @@
   function toast(msg, kind = '') {
     const el = document.createElement('div');
     el.className = `toast ${kind}`;
+    el.setAttribute('role', kind === 'warn' ? 'alert' : 'status');
     el.textContent = msg;
     document.getElementById('toasts').appendChild(el);
     setTimeout(() => el.remove(), 6000);
@@ -796,26 +797,57 @@
     }
 
     else if (act === 'save-rules') {
+      if (!isAdmin()) {
+        toast('Only administrators can change SLA rules.', 'warn');
+        return;
+      }
+
+      const rows = [...document.querySelectorAll('tr[data-rule]')];
+      const updates = [];
+
+      for (const tr of rows) {
+        const p = tr.dataset.rule;
+        const v = (name) => tr.querySelector('[name="' + name + '"]').value;
+        const firstInput = v('first').trim();
+        const resInput = v('res').trim();
+        const firstValue = Number(firstInput);
+        const resValue = Number(resInput);
+
+        if (!firstInput || !resInput ||
+            !Number.isFinite(firstValue) ||
+            !Number.isFinite(resValue) ||
+            firstValue <= 0 || resValue <= 0 ||
+            firstValue > 1000000 || resValue > 1000000) {
+          toast('Enter valid positive SLA targets.', 'warn');
+          return;
+        }
+
+        const first = Math.max(1, Math.round(firstValue));
+        const res = Math.max(1, Math.round(resValue * 60));
+
+        updates.push({
+          p,
+          next: {
+            first,
+            res,
+            action: v('action'),
+            escalateTo: v('escalateTo'),
+            notify: v('notify')
+          }
+        });
+      }
+
       const changes = [];
 
-      document.querySelectorAll('tr[data-rule]').forEach((tr) => {
-        const p = tr.dataset.rule;
+      updates.forEach(({ p, next }) => {
         const r = DB.rules[p];
-        const v = (name) => tr.querySelector(`[name="${name}"]`).value;
-
-        const first = Math.max(1, Math.round(+v('first')));
-        const res = Math.max(1, Math.round(+v('res') * 60));
-
-        const next = {
-          first,
-          res,
-          action: v('action'),
-          escalateTo: v('escalateTo'),
-          notify: v('notify')
-        };
 
         if (JSON.stringify(next) !== JSON.stringify(r)) {
-          changes.push(`${p}: response ${SLAEngine.fmtTarget(first)}, resolution ${SLAEngine.fmtTarget(res)}, ${next.action} → ${next.escalateTo}`);
+          changes.push(
+            p + ': response ' + SLAEngine.fmtTarget(next.first) +
+            ', resolution ' + SLAEngine.fmtTarget(next.res) +
+            ', ' + next.action + ' → ' + next.escalateTo
+          );
           DB.rules[p] = next;
         }
       });
@@ -857,6 +889,14 @@
 
       toast('Automation rule updated.');
       render();
+    }
+  });
+
+  $app.addEventListener('keydown', (e) => {
+    const row = e.target.closest('tr[data-href]');
+    if (row && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      location.hash = row.dataset.href;
     }
   });
 
