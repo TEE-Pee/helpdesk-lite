@@ -354,7 +354,7 @@
         </div>
 
         <div class="f" style="font-size:12px;font-weight:500;color:var(--muted)">Priority
-          <div class="prio-opts" role="radiogroup">
+          <div class="prio-opts" role="radiogroup" aria-label="Ticket priority">
             ${SLAEngine.ORDER.map((o) => `<button type="button" role="radio" aria-checked="${o === p}" class="prio-opt ${o} ${o === p ? 'sel' : ''}" data-action="prio" data-p="${o}">${o}</button>`).join('')}
           </div>
         </div>
@@ -426,9 +426,9 @@
             <td>${chip(p)}</td>
             <td><input class="input" type="number" min="1" name="first" value="${r.first}" aria-label="${p} first response minutes"></td>
             <td><input class="input" type="number" min="0.05" step="any" name="res" value="${+(r.res / 60).toFixed(2)}" aria-label="${p} resolution hours"></td>
-            <td><select class="input" name="action">${opts(['Notify manager', 'Reassign to group', 'Raise priority'], r.action)}</select></td>
-            <td><select class="input" name="escalateTo">${opts(['IT Manager', 'L2 Support', 'Team lead'], r.escalateTo)}</select></td>
-            <td><select class="input" name="notify">${opts(['Email', 'Email + SMS'], r.notify)}</select></td>
+            <td><select class="input" name="action" aria-label="${p} escalation action">${opts(['Notify manager', 'Reassign to group', 'Raise priority'], r.action)}</select></td>
+            <td><select class="input" name="escalateTo" aria-label="${p} escalation destination">${opts(['IT Manager', 'L2 Support', 'Team lead'], r.escalateTo)}</select></td>
+            <td><select class="input" name="notify" aria-label="${p} notification method">${opts(['Email', 'Email + SMS'], r.notify)}</select></td>
           </tr>`;
         }).join('')}
       </tbody>
