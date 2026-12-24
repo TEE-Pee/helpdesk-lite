@@ -490,10 +490,10 @@
 
     const esc8 = DB.log.filter((l) => l.event === 'escalation.fired').length;
 
-   return shell('reports', {
-  title: 'Reports',
-  sub: 'SLA compliance dashboard (FR-N8) and structured event log (FR-N9)'
-},
+    return shell('reports', {
+      title: 'Reports',
+      sub: 'SLA compliance dashboard (FR-N9) and structured event log (FR-N8)'
+    },
     `<div class="stats">
       <div class="stat"><div class="l">SLA compliance</div><div class="v ${pctOk >= 90 ? 'green' : pctOk >= 75 ? 'amber' : 'red'}">${pctOk}%</div></div>
       <div class="stat"><div class="l">● On time</div><div class="v green">${tot.ok}</div></div>
