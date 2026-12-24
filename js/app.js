@@ -1007,6 +1007,26 @@
     render();
     window.scrollTo(0, 0);
   });
+  // Record JavaScript errors in the structured event log
+  window.addEventListener('error', (event) => {
+    DB.log.unshift({
+      at: Date.now(),
+      level: 'ERROR',
+      event: 'javascript.error',
+      ticket: '-',
+      detail: event.message || 'An unexpected JavaScript error occurred.'
+    });
+  });
 
+  // Record unhandled promise rejections
+  window.addEventListener('unhandledrejection', (event) => {
+    DB.log.unshift({
+      at: Date.now(),
+      level: 'ERROR',
+      event: 'promise.rejection',
+      ticket: '-',
+      detail: String(event.reason || 'An unhandled promise rejection occurred.')
+    });
+  });
   render();
 })();
